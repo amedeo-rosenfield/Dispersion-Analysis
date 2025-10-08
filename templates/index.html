@@ -1,0 +1,695 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Rocket Dispersion Analysis | UMD Rocket Club</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <style>
+        /* Modern Minimalist UMD Theme with Glassmorphism */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --umd-red: #E03A3E;
+            --umd-gold: #FFD520;
+            --umd-black: #0a0a0a;
+            --deep-red: #8B1E3F;
+            --dark-red: #3C1518;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: var(--umd-black);
+            color: white;
+            overflow-x: hidden;
+            min-height: 100vh;
+            position: relative;
+        }
+
+        /* Animated Gradient Background */
+        .gradient-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            background: linear-gradient(45deg, 
+                var(--umd-black) 0%, 
+                var(--dark-red) 25%, 
+                var(--deep-red) 50%, 
+                var(--umd-red) 75%, 
+                var(--umd-black) 100%);
+            background-size: 400% 400%;
+            animation: gradientShift 20s ease infinite;
+        }
+
+        @keyframes gradientShift {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        /* Overlay for depth */
+        .gradient-bg::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: radial-gradient(circle at 30% 50%, rgba(224, 58, 62, 0.1) 0%, transparent 50%),
+                        radial-gradient(circle at 70% 80%, rgba(255, 213, 32, 0.05) 0%, transparent 50%);
+            animation: pulseGlow 15s ease-in-out infinite;
+        }
+
+        @keyframes pulseGlow {
+            0%, 100% { opacity: 0.5; }
+            50% { opacity: 1; }
+        }
+
+        /* Main Container */
+        .container {
+            max-width: 1600px;
+            margin: 0 auto;
+            padding: 40px 20px;
+            position: relative;
+            z-index: 1;
+        }
+
+        /* Header */
+        .header {
+            text-align: center;
+            margin-bottom: 50px;
+            animation: fadeInDown 0.8s ease;
+        }
+
+        @keyframes fadeInDown {
+            from {
+                opacity: 0;
+                transform: translateY(-30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .header h1 {
+            font-size: clamp(2rem, 5vw, 3.5rem);
+            font-weight: 300;
+            letter-spacing: -1px;
+            margin-bottom: 10px;
+            background: linear-gradient(135deg, white 0%, var(--umd-gold) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .header .subtitle {
+            font-size: clamp(0.9rem, 2vw, 1.1rem);
+            font-weight: 300;
+            color: rgba(255, 255, 255, 0.6);
+            margin-bottom: 15px;
+        }
+
+        .umd-badge {
+            display: inline-block;
+            padding: 8px 20px;
+            background: rgba(255, 213, 32, 0.15);
+            border: 1px solid rgba(255, 213, 32, 0.3);
+            border-radius: 50px;
+            font-size: 0.75rem;
+            font-weight: 500;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            color: var(--umd-gold);
+            backdrop-filter: blur(10px);
+        }
+
+        /* Glassmorphism Panel */
+        .glass-panel {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(20px) saturate(180%);
+            -webkit-backdrop-filter: blur(20px) saturate(180%);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 24px;
+            padding: 30px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .glass-panel:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 12px 48px rgba(224, 58, 62, 0.2);
+            border-color: rgba(255, 213, 32, 0.3);
+        }
+
+        /* Layout Grid */
+        .main-grid {
+            display: grid;
+            grid-template-columns: 1fr 2fr;
+            gap: 30px;
+            margin-bottom: 30px;
+            animation: fadeIn 1s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        /* Input Section */
+        .section-title {
+            font-size: 1.2rem;
+            font-weight: 500;
+            margin-bottom: 25px;
+            color: var(--umd-gold);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .section-title i {
+            font-size: 1rem;
+            opacity: 0.7;
+        }
+
+        .input-group {
+            margin-bottom: 20px;
+        }
+
+        .input-label {
+            display: block;
+            font-size: 0.85rem;
+            font-weight: 400;
+            color: rgba(255, 255, 255, 0.7);
+            margin-bottom: 8px;
+            letter-spacing: 0.5px;
+        }
+
+        .input-wrapper {
+            position: relative;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        input[type="number"] {
+            flex: 1;
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            border-radius: 12px;
+            padding: 12px 16px;
+            color: white;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.95rem;
+            transition: all 0.3s ease;
+            outline: none;
+        }
+
+        input[type="number"]:focus {
+            background: rgba(255, 255, 255, 0.12);
+            border-color: var(--umd-gold);
+            box-shadow: 0 0 0 3px rgba(255, 213, 32, 0.1);
+        }
+
+        .input-unit {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.85rem;
+            color: rgba(255, 255, 255, 0.5);
+            min-width: 50px;
+        }
+
+        /* Buttons */
+        .button-group {
+            display: flex;
+            gap: 15px;
+            margin-top: 30px;
+        }
+
+        .btn {
+            flex: 1;
+            padding: 14px 28px;
+            border: none;
+            border-radius: 16px;
+            font-family: 'Inter', sans-serif;
+            font-size: 0.95rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--umd-red) 0%, var(--deep-red) 100%);
+            color: white;
+            box-shadow: 0 4px 20px rgba(224, 58, 62, 0.4);
+            border: 1px solid var(--umd-gold);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 30px rgba(224, 58, 62, 0.6);
+        }
+
+        .btn-primary:active {
+            transform: translateY(0);
+        }
+
+        .btn-secondary {
+            background: rgba(255, 255, 255, 0.1);
+            color: rgba(255, 255, 255, 0.9);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .btn-secondary:hover {
+            background: rgba(255, 255, 255, 0.15);
+            border-color: rgba(255, 213, 32, 0.4);
+        }
+
+        /* Plot Area */
+        .plot-container {
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 16px;
+            padding: 20px;
+            min-height: 500px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .plot-container img {
+            max-width: 100%;
+            border-radius: 12px;
+        }
+
+        .plot-placeholder {
+            text-align: center;
+            color: rgba(255, 255, 255, 0.4);
+            font-weight: 300;
+        }
+
+        .plot-placeholder i {
+            font-size: 3rem;
+            margin-bottom: 15px;
+            opacity: 0.3;
+        }
+
+        /* Statistics */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .stat-card {
+            background: rgba(224, 58, 62, 0.1);
+            border: 1px solid rgba(255, 213, 32, 0.2);
+            border-radius: 16px;
+            padding: 20px;
+            transition: all 0.3s ease;
+        }
+
+        .stat-card:hover {
+            background: rgba(224, 58, 62, 0.15);
+            border-color: rgba(255, 213, 32, 0.4);
+            transform: translateY(-2px);
+        }
+
+        .stat-label {
+            font-size: 0.8rem;
+            color: rgba(255, 255, 255, 0.6);
+            margin-bottom: 8px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .stat-value {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 1.4rem;
+            font-weight: 500;
+            color: var(--umd-gold);
+        }
+
+        /* Loading */
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 40px;
+        }
+
+        .spinner {
+            width: 50px;
+            height: 50px;
+            border: 3px solid rgba(255, 255, 255, 0.1);
+            border-top-color: var(--umd-red);
+            border-right-color: var(--umd-gold);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 20px;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        /* Alert */
+        .alert {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 16px;
+            padding: 16px 24px;
+            color: white;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+            animation: slideIn 0.3s ease;
+            z-index: 1000;
+        }
+
+        @keyframes slideIn {
+            from {
+                transform: translateX(400px);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+
+        .alert-success {
+            border-color: var(--umd-gold);
+        }
+
+        .alert-error {
+            border-color: var(--umd-red);
+        }
+
+        /* Responsive */
+        @media (max-width: 1024px) {
+            .main-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .stats-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (max-width: 640px) {
+            .container {
+                padding: 20px 15px;
+            }
+
+            .glass-panel {
+                padding: 20px;
+            }
+
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .button-group {
+                flex-direction: column;
+            }
+        }
+
+        /* Download Button */
+        .download-btn {
+            display: none;
+            margin-top: 15px;
+            padding: 10px 20px;
+            background: rgba(255, 213, 32, 0.15);
+            border: 1px solid var(--umd-gold);
+            border-radius: 12px;
+            color: var(--umd-gold);
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .download-btn:hover {
+            background: rgba(255, 213, 32, 0.25);
+            transform: translateY(-2px);
+        }
+
+        /* Footer */
+        .footer {
+            text-align: center;
+            margin-top: 50px;
+            padding: 30px 20px;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .footer .umd-badge {
+            font-size: 0.85rem;
+            padding: 10px 25px;
+        }
+    </style>
+</head>
+<body>
+    <!-- Animated Background -->
+    <div class="gradient-bg"></div>
+
+    <div class="container">
+        <!-- Header -->
+        <div class="header">
+            <h1><i class="fas fa-rocket"></i> Rocket Dispersion Analysis</h1>
+        </div>
+
+        <!-- Main Grid Layout -->
+        <div class="main-grid">
+            <!-- Left: Input Parameters -->
+            <div class="glass-panel">
+                <div class="section-title">
+                    <i class="fas fa-sliders-h"></i>
+                    Simulation Parameters
+                </div>
+
+                <form id="simulationForm">
+                    <div class="input-group">
+                        <label class="input-label">Rocket Mass</label>
+                        <div class="input-wrapper">
+                            <input type="number" name="mass" value="1.0" min="0.1" max="100" step="0.1" required>
+                            <span class="input-unit">kg</span>
+                        </div>
+                    </div>
+
+                    <div class="input-group">
+                        <label class="input-label">Launch Angle</label>
+                        <div class="input-wrapper">
+                            <input type="number" name="angle" value="45" min="0" max="90" step="1" required>
+                            <span class="input-unit">°</span>
+                        </div>
+                    </div>
+
+                    <div class="input-group">
+                        <label class="input-label">Thrust</label>
+                        <div class="input-wrapper">
+                            <input type="number" name="thrust" value="100" min="1" max="1000" step="10" required>
+                            <span class="input-unit">N</span>
+                        </div>
+                    </div>
+
+                    <div class="input-group">
+                        <label class="input-label">Wind Speed</label>
+                        <div class="input-wrapper">
+                            <input type="number" name="wind_speed" value="5.0" min="0" max="50" step="0.1" required>
+                            <span class="input-unit">m/s</span>
+                        </div>
+                    </div>
+
+                    <div class="input-group">
+                        <label class="input-label">Number of Simulations</label>
+                        <div class="input-wrapper">
+                            <input type="number" name="num_simulations" value="100" min="10" max="10000" step="10" required>
+                            <span class="input-unit">runs</span>
+                        </div>
+                    </div>
+
+                    <div class="button-group">
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-play"></i> Run Analysis
+                        </button>
+                        <button type="button" class="btn btn-secondary" onclick="resetForm()">
+                            <i class="fas fa-redo"></i> Reset
+                        </button>
+                    </div>
+                </form>
+            </div>
+
+            <!-- Right: Plot -->
+            <div class="glass-panel">
+                <div class="section-title">
+                    <i class="fas fa-chart-line"></i>
+                    Trajectory Dispersion
+                </div>
+
+                <div class="loading" id="loading">
+                    <div class="spinner"></div>
+                    <p style="color: rgba(255,255,255,0.6); font-weight: 300;">Running simulation...</p>
+                </div>
+
+                <div class="plot-container" id="plotContainer">
+                    <div class="plot-placeholder">
+                        <i class="fas fa-rocket"></i>
+                        <p>Click "Run Analysis" to generate trajectory plot</p>
+                    </div>
+                </div>
+
+                <button class="download-btn" id="downloadBtn" onclick="downloadData()">
+                    <i class="fas fa-download"></i> Download Data (CSV)
+                </button>
+            </div>
+        </div>
+
+        <!-- Bottom: Statistics -->
+        <div class="glass-panel">
+            <div class="section-title">
+                <i class="fas fa-chart-bar"></i>
+                Statistical Analysis
+            </div>
+
+            <div class="stats-grid" id="statsContainer">
+                <div class="stat-card">
+                    <div class="stat-label">Status</div>
+                    <div class="stat-value" style="font-size: 1rem;">Ready</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Footer -->
+        <div class="footer">
+            <span class="umd-badge">🐢 University of Maryland Rocket Club</span>
+        </div>
+    </div>
+
+    <!-- Alert Container -->
+    <div id="alertContainer"></div>
+
+    <script>
+        // Form submission
+        document.getElementById('simulationForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            runSimulation();
+        });
+
+        function runSimulation() {
+            const formData = new FormData(document.getElementById('simulationForm'));
+            const data = Object.fromEntries(formData.entries());
+            
+            // Convert to numbers
+            data.mass = parseFloat(data.mass);
+            data.angle = parseFloat(data.angle);
+            data.thrust = parseFloat(data.thrust);
+            data.wind_speed = parseFloat(data.wind_speed);
+            data.num_simulations = parseInt(data.num_simulations);
+
+            // Show loading
+            document.getElementById('loading').style.display = 'block';
+            document.getElementById('plotContainer').style.display = 'none';
+
+            // API call
+            fetch('/run_simulation', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(data)
+            })
+            .then(response => response.json())
+            .then(result => {
+                document.getElementById('loading').style.display = 'none';
+                document.getElementById('plotContainer').style.display = 'flex';
+                
+                if (result.success) {
+                    // Update plot
+                    document.getElementById('plotContainer').innerHTML = 
+                        `<img src="data:image/png;base64,${result.plot}" alt="Trajectory Plot">`;
+                    
+                    // Update statistics
+                    updateStatistics(result.statistics, result.parameters);
+                    
+                    // Show download button
+                    document.getElementById('downloadBtn').style.display = 'block';
+                    
+                    showAlert('Simulation completed successfully!', 'success');
+                } else {
+                    showAlert(result.error || 'Simulation failed', 'error');
+                    document.getElementById('plotContainer').innerHTML = 
+                        '<div class="plot-placeholder"><i class="fas fa-exclamation-triangle"></i><p>Error occurred</p></div>';
+                }
+            })
+            .catch(error => {
+                document.getElementById('loading').style.display = 'none';
+                document.getElementById('plotContainer').style.display = 'flex';
+                showAlert('Error: ' + error.message, 'error');
+            });
+        }
+
+        function updateStatistics(stats, params) {
+            const container = document.getElementById('statsContainer');
+            container.innerHTML = `
+                <div class="stat-card">
+                    <div class="stat-label">Mean X Position</div>
+                    <div class="stat-value">${stats.mean_x} m</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">Mean Y Position</div>
+                    <div class="stat-value">${stats.mean_y} m</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">Std Dev X</div>
+                    <div class="stat-value">${stats.std_x} m</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">Std Dev Y</div>
+                    <div class="stat-value">${stats.std_y} m</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">Range</div>
+                    <div class="stat-value">${stats.min_x} - ${stats.max_x} m</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">Dispersion</div>
+                    <div class="stat-value">${stats.dispersion} m</div>
+                </div>
+            `;
+        }
+
+        function resetForm() {
+            document.getElementById('simulationForm').reset();
+            document.getElementById('plotContainer').innerHTML = 
+                '<div class="plot-placeholder"><i class="fas fa-rocket"></i><p>Click "Run Analysis" to generate trajectory plot</p></div>';
+            document.getElementById('statsContainer').innerHTML = 
+                '<div class="stat-card"><div class="stat-label">Status</div><div class="stat-value" style="font-size: 1rem;">Ready</div></div>';
+            document.getElementById('downloadBtn').style.display = 'none';
+        }
+
+        function downloadData() {
+            window.open('/download_data', '_blank');
+        }
+
+        function showAlert(message, type) {
+            const container = document.getElementById('alertContainer');
+            const alert = document.createElement('div');
+            alert.className = `alert alert-${type}`;
+            alert.innerHTML = `<i class="fas fa-${type === 'success' ? 'check-circle' : 'exclamation-circle'}"></i> ${message}`;
+            container.appendChild(alert);
+            
+            setTimeout(() => alert.remove(), 5000);
+        }
+    </script>
+</body>
+</html>

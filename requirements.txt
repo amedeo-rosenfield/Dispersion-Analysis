@@ -1,0 +1,11 @@
+# Rocket Dispersion Analysis - Web Application
+# Python 3.7+ required
+
+# Web Framework
+Flask>=2.0.0
+
+# Scientific Computing
+numpy>=1.19.0
+
+# Plotting
+matplotlib>=3.3.0
